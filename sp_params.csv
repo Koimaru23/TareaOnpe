@@ -1,0 +1,17 @@
+name,name, 
+----,----,-
+usp_EliminarUSP,NULL,NULL
+usp_getDepartamentos,NULL,NULL
+usp_getDistritos,@idProvincia,int
+usp_getDistritosDepartamento,@Departamento,char
+usp_getGruposVotacion,@idLocalVotacion,int
+usp_getGrupoVotacion,@idGrupoVotacion,char
+usp_getLocalesVotacion,@idDistrito,int
+usp_getLocalesVotacionDepartamento,@Departamento,char
+usp_getProvincias,@idDepartamento,int
+usp_getVotos,@inicio,int
+usp_getVotos,@fin,int
+usp_getVotosDepartamento,@Departamento,char
+usp_getVotosExtranjero,NULL,NULL
+usp_getVotosPeru,NULL,NULL
+usp_getVotosProvincia,@Provincia,char

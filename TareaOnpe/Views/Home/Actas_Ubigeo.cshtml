@@ -1,0 +1,476 @@
+@{
+    ViewData["Title"] = "Actas por Ubigeo";
+}
+
+<div class="container">
+    <img src="~/images/f-actas.jpg" width="1170" height="248" class="img-responsive mg30top">
+
+    <section class="menu navbar-default menu05">
+        <div class="navbar-header">
+            <button class="navbar-toggle collapsed" type="button" data-toggle="collapse" data-target=".bs-navbar-collapse">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+        </div>
+        <a name="posicion"></a>
+        <nav class="navbar-collapse bs-navbar-collapse collapse" aria-expanded="false">
+            <ul class="nav navbar-nav">
+                <li class="bt-azul"><a href="#">PRESIDENCIAL</a></li>
+                <li class="bt-amarillo act-amarillo"><a asp-action="Actas_Ubigeo">ACTAS</a></li>
+                <li class="bt-rojo"><a asp-action="Participacion">PARTICIPACIÓN CIUDADANA</a></li>
+            </ul>
+        </nav>
+    </section>
+    <br /><br /><br /><br />
+
+    <section class="contenedor">
+        <div class="row">
+
+            <div class="col-xs-12 col-md-3">
+                <div class="menu-interna">
+                    <ul>
+                        <li><a asp-action="Actas_Ubigeo" class="act-izq">Actas por ubigeo</a></li>
+                        <li><a asp-action="Actas_Numero">Actas por número</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-md-9" id="impreso">
+                <div class="contenido-interna">
+                    <div class="titulos col-xs-12">
+                        <div class="col-xs-11">
+                            <h3> <span class="glyphicon glyphicon-circle-arrow-right" aria-hidden="true" style="font-size:19px"></span> SEGUNDA ELECCIÓN PRESIDENCIAL 2016: ACTAS POR UBIGEO</h3>
+                        </div>
+
+                        <div class="col-xs-1 oculto-boton-print">
+                            <button onclick="window.print();"><i class="fa fa-print ico-print"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7 centered">
+                        <div class="col-xs-12 col-md-12 col-lg-12 cont-curv">
+                            <div class="col-xs-3 col-md-1">
+                                <span class="glyphicon glyphicon-ok-circle ico-info" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="col-xs-9 col-md-11">
+                                <ul>
+                                    <li>ACTUALIZADO EL 20/06/2016 A LAS 19:16 h </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xs-12 td34up">
+                        <form id="frmBuscar" name="frmBuscar" action="" method="post" class="horizontal-form">
+
+                            <div class="row">
+
+                                <div class="col-md-3">
+                                    <label class="control-label">Ámbito:</label>
+                                    <div id="ambito" class="form-group">
+                                        <select name="cdgoAmbito" id="cdgoAmbito" class="form-control" onchange="changeAmbito(this.value);">
+                                            <option value="P">PERÚ</option>
+                                            <option value="E">EXTRANJERO</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="dvNombreDepartamento" class="col-md-3" style="">
+                                    <div class="form-group">
+                                        <label id="lblDepartamento" class="control-label">Departamento:</label>
+                                        <div id="departamentos">
+                                            <select name="cdgoDep" id="cdgoDep" class="form-control" onchange="loadProvincias(this.value)">
+                                                <option selected="selected" value="">--SELECCIONE--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="dvNombreProvincia" class="col-md-3" style="">
+                                    <div class="form-group">
+                                        <label id="lblProvincia" class="control-label">Provincia:</label>
+                                        <div id="provincias">
+                                            <select name="cdgoProv" id="cdgoProv" class="form-control" onchange="loadDistritos(this.value)">
+                                                <option selected="selected" value="">--SELECCIONE--</option>
+                                            </select>
+                                            <span id="aComentarioProvincia"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-4">
+                                    <label id="lblDistrito" class="control-label">Distrito:</label>
+                                    <div id="distritos" class="form-group">
+                                        <select name="cdgoDist" id="cdgoDist" class="form-control" onchange="loadLocales(this.value)">
+                                            <option selected="selected" value="">--SELECCIONE--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="control-label">Locales:</label>
+                                        <div id="divLocal">
+                                            <select name="actas_ubigeo" id="actas_ubigeo" class="form-control" onchange="loadMesas(this.value)">
+                                                <option value="" selected="selected">--SELECCIONE--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="divMesas" class="ptop20" style="display:none;">
+                                </div>
+                                <div id="divActaDetalle" class="ptop20" style="display:none;">
+                                </div>
+
+                            </div>
+
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        changeAmbito(document.getElementById("cdgoAmbito").value);
+    });
+
+    function changeAmbito(ambito) {
+        if (ambito === 'E') {
+            document.getElementById('lblDepartamento').innerText = 'Continente:';
+            document.getElementById('lblProvincia').innerText = 'País:';
+            document.getElementById('lblDistrito').innerText = 'Ciudad:';
+        } else {
+            document.getElementById('lblDepartamento').innerText = 'Departamento:';
+            document.getElementById('lblProvincia').innerText = 'Provincia:';
+            document.getElementById('lblDistrito').innerText = 'Distrito:';
+        }
+        
+        cleanSelect("cdgoDep");
+        cleanSelect("cdgoProv");
+        cleanSelect("cdgoDist");
+        cleanSelect("actas_ubigeo");
+        hideDetails();
+        
+        loadDepartamentos(ambito);
+    }
+
+    function cleanSelect(id) {
+        var select = document.getElementById(id);
+        if (select) {
+            select.innerHTML = '<option value="">--SELECCIONE--</option>';
+        }
+    }
+
+    function hideDetails() {
+        document.getElementById("divMesas").style.display = "none";
+        document.getElementById("divActaDetalle").style.display = "none";
+    }
+
+    function loadDepartamentos(ambito) {
+        fetch('/Home/GetDepartamentos?ambito=' + (ambito || 'P'))
+            .then(r => r.json())
+            .then(data => {
+                var select = document.getElementById("cdgoDep");
+                cleanSelect("cdgoDep");
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.idDepartamento}">${item.detalle}</option>`;
+                });
+            });
+    }
+
+    function loadProvincias(idDepartamento) {
+        cleanSelect("cdgoProv");
+        cleanSelect("cdgoDist");
+        cleanSelect("actas_ubigeo");
+        hideDetails();
+        if (!idDepartamento) return;
+
+        fetch('/Home/GetProvincias?id=' + idDepartamento)
+            .then(r => r.json())
+            .then(data => {
+                var select = document.getElementById("cdgoProv");
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.idProvincia}">${item.detalle}</option>`;
+                });
+            });
+    }
+
+    function loadDistritos(idProvincia) {
+        cleanSelect("cdgoDist");
+        cleanSelect("actas_ubigeo");
+        hideDetails();
+        if (!idProvincia) return;
+
+        fetch('/Home/GetDistritos?id=' + idProvincia)
+            .then(r => r.json())
+            .then(data => {
+                var select = document.getElementById("cdgoDist");
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.idDistrito}">${item.detalle}</option>`;
+                });
+            });
+    }
+
+    function loadLocales(idDistrito) {
+        cleanSelect("actas_ubigeo");
+        hideDetails();
+        if (!idDistrito) return;
+
+        fetch('/Home/GetLocales?id=' + idDistrito)
+            .then(r => r.json())
+            .then(data => {
+                var select = document.getElementById("actas_ubigeo");
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.idLocalVotacion}">${item.razonSocial}</option>`;
+                });
+            });
+    }
+
+    function loadMesas(idLocalVotacion) {
+        hideDetails();
+        if (!idLocalVotacion) return;
+
+        fetch('/Home/GetMesas?id=' + idLocalVotacion)
+            .then(r => r.json())
+            .then(data => {
+                var htmlStr = `
+                    <div class="col-xs-12 pbot30">
+                        <p class="subtitle">LISTADO DE MESAS</p>
+                        <div id="page-wrap">
+                            <table class="table17" cellspacing="0">
+                                <tbody>`;
+
+                let count = 0;
+                data.forEach(item => {
+                    if (count % 10 === 0) {
+                        htmlStr += "<tr>";
+                    }
+                    htmlStr += `<td bgcolor="#C1C1C1" onclick="loadActaDetalle('${item.idGrupoVotacion}')" style="cursor:pointer"><a href="javascript:void(0)">${item.idGrupoVotacion}</a></td>`;
+                    count++;
+                    if (count % 10 === 0) {
+                        htmlStr += "</tr>";
+                    }
+                });
+
+                if (count > 0 && count % 10 !== 0) {
+                    htmlStr += "</tr>"; 
+                }
+
+                htmlStr += `            </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 cont-recto oculto-leyenda-color-fondo-mesas">
+                            <div class="col-md-4"><img src="/images/procesacon.jpg"> Procesada con imagen</div>
+                            <div class="col-md-4"><img src="/images/procesasin.jpg"> Procesada sin imagen</div>
+                            <div class="col-md-4"><img src="/images/sinprocesa.jpg"> Sin procesar</div>
+                        </div>
+                        <div class="row pbot30">
+                            <div class="col-lg-8 centered">
+                                <div class="col-xs-12 col-md-12 col-lg-12">
+                                    <table>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="10">
+                                                    <div class="conte-paginador">
+                                                        <span class="paginador-txt">Total de mesas: ${count}</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>`;
+
+                var mesadiv = document.getElementById("divMesas");
+                mesadiv.innerHTML = htmlStr;
+                mesadiv.style.display = "block";
+            });
+    }
+
+    function loadActaDetalle(idGrupoVotacion) {
+        document.getElementById("divMesas").style.display = "none";
+
+        fetch('/Home/GetActaDetalle?id=' + idGrupoVotacion)
+            .then(r => r.json())
+            .then(data => {
+                if (!data) return;
+
+                let estadoActaStr = data.idEstadoActa === 1 ? 'ACTA ELECTORAL NORMAL' : 'RESOLUCIÓN';
+
+                var htmlStr = `
+                <div class="contenido-resultados">
+                    <button class="btn btn-primary pull-right" onclick="hideActaDetail()" type="button">
+                        <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span> REGRESAR
+                    </button>
+                    <div class="row">
+                        <div class="tab-info">
+                            <div class="tab-content">
+                                <div id="detMesa">
+                                    <div class="tab-content">
+                                        <div role="tabpanel" class="tab-pane active" id="presidencial">
+                                            <div class="tab-info-desc">
+
+                                                <div class="row">
+                                                    <div class="col-xs-3 col-md-4">
+                                                        <div class="mesap01">
+                                                            <img src="/images/mp-sin.jpg" class="img-responsive">
+                                                            Si requiere la imagen del acta, solicítela a través del procedimiento de acceso a la información pública.
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-9 col-md-8">
+                                                        <div class="row">
+
+                                                            <div class="col-xs-12">
+                                                                <p class="subtitle1">ACTA ELECTORAL</p>
+                                                                <div id="page-wrap">
+                                                                    <table class="table13" cellspacing="0">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Mesa N°</th>
+                                                                                <th>N° Copia</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td>${data.idGrupoVotacion}</td>
+                                                                                <td>${data.nCopia}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-xs-12">
+                                                                <p class="subtitle1">INFORMACIÓN UBIGEO</p>
+                                                                <div id="page-wrap">
+                                                                    <table class="table14" cellspacing="0">
+                                                                        <tbody>
+                                                                            <tr class="titulo_tabla">
+                                                                                <td>Departamento</td>
+                                                                                <td>Provincia</td>
+                                                                                <td>Distrito</td>
+                                                                                <td>Local de votación</td>
+                                                                                <td>Dirección</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>${data.departamento}</td>
+                                                                                <td>${data.provincia}</td>
+                                                                                <td>${data.distrito}</td>
+                                                                                <td>${data.razonSocial}</td>
+                                                                                <td>${data.direccion}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-xs-12">
+                                                                <p class="subtitle1">INFORMACIÓN MESA</p>
+                                                                <div id="page-wrap">
+                                                                    <table class="table15" cellspacing="0">
+                                                                        <tbody>
+                                                                            <tr class="titulo_tabla">
+                                                                                <td>Electores hábiles</td>
+                                                                                <td>Total votantes</td>
+                                                                                <td>Estado del acta</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>${data.electoresHabiles}</td>
+                                                                                <td>${data.totalVotantes}</td>
+                                                                                <td>${estadoActaStr}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <div class="col-xs-12 pbot30_acta">
+                                                        <p class="subtitle1">LISTA DE RESOLUCIONES</p>
+                                                        <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span> No hay resoluciones para el acta seleccionada
+                                                        <div id="page-wrap">
+                                                            <div class="col-md-12 resolu"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <div class="col-xs-12">
+                                                        <p class="subtitle1">INFORMACIÓN DEL ACTA ELECTORAL</p>
+                                                        <div id="page-wrap" class="cont-tabla1">
+                                                            <table class="table06">
+                                                                <tbody>
+                                                                    <tr class="titulo_tabla">
+                                                                        <td colspan="2">Organización política</td>
+                                                                        <td>Total de Votos</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>PERUANOS POR EL KAMBIO</td>
+                                                                        <td><img width="40px" height="40px" src="/images/simbolo_pkk.jpg"></td>
+                                                                        <td>${data.p1}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>FUERZA POPULAR</td>
+                                                                        <td><img width="40px" height="40px" src="/images/simbolo_keyko.jpg"></td>
+                                                                        <td>${data.p2}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">VOTOS EN BLANCO</td>
+                                                                        <td>${data.votosBlancos}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">VOTOS NULOS</td>
+                                                                        <td>${data.votosNulos}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">VOTOS IMPUGNADOS</td>
+                                                                        <td>${data.votosImpugnados}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">TOTAL DE VOTOS EMITIDOS</td>
+                                                                        <td>${data.totalVotantes}</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                var actaDiv = document.getElementById("divActaDetalle");
+                actaDiv.innerHTML = htmlStr;
+                actaDiv.style.display = "block";
+            });
+    }
+
+    function hideActaDetail() {
+        document.getElementById("divActaDetalle").style.display = "none";
+        document.getElementById("divMesas").style.display = "block";
+    }
+</script>
