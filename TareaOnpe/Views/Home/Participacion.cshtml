@@ -1,0 +1,105 @@
+@model List<TareaOnpe.Models.ParticipacionModel>
+@{
+    ViewData["Title"] = "Participación Ciudadana";
+    int totalHabilitados = Model.Sum(x => x.EH);
+    int totalAsistentes = Model.Sum(x => x.TV);
+    int totalAusentes = Model.Sum(x => x.TA);
+    double porcentajeAsistentes = totalHabilitados > 0 ? (double)totalAsistentes / totalHabilitados * 100 : 0;
+    double porcentajeAusentes = totalHabilitados > 0 ? (double)totalAusentes / totalHabilitados * 100 : 0;
+}
+
+<div id="imprimelo3">
+    <div class="container">
+        <img src="~/images/f-participacion.jpg" width="1170" height="248" class="img-responsive mg30top">
+
+        <section class="menu navbar-default menu05">
+            <nav class="navbar-collapse bs-navbar-collapse collapse" aria-expanded="false" style="display:block">
+                <ul class="nav navbar-nav">
+                    <li class="bt-azul"><a href="#">PRESIDENCIAL</a></li>
+                    <li class="bt-amarillo"><a asp-action="Actas_Numero">ACTAS</a></li>
+                    <li class="bt-rojo act-rojo"><a asp-action="Participacion">PARTICIPACIÓN CIUDADANA</a></li>
+                </ul>
+            </nav>
+        </section>
+        <br /><br /><br /><br />
+
+        <section class="contenedor">
+            <div class="row">
+                <div class="col-xs-12 col-md-3">
+                    <div class="menu-interna">
+                        <ul>
+                            <li><a asp-action="Participacion_Total" class="act-izq">TOTAL</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-md-9" id="impreso">
+                    <div class="contenido-interna">
+                        <div class="titulos col-xs-12">
+                            <div class="col-xs-11">
+                                <h3> <span class="glyphicon glyphicon-circle-arrow-right" aria-hidden="true" style="font-size:19px"></span> SEGUNDA ELECCIÓN PRESIDENCIAL 2016: PARTICIPACIÓN CIUDADANA</h3>
+                            </div>
+                            <div class="col-xs-1 oculto-boton-print">
+                                <button onclick="window.print();"><i class="fa fa-print ico-print"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12">
+                            <p class="subtitle">ACTAS CONTABILIZADAS</p>
+                            <div class="col-lg-7 centered">
+                                <div class="col-xs-12 col-md-12 col-lg-12 cont-curv">
+                                    <div class="col-xs-3 col-md-1">
+                                        <span class="glyphicon glyphicon-ok-circle ico-info" aria-hidden="true"></span>
+                                    </div>
+                                    <div class="col-xs-9 col-md-11">
+                                        <ul>
+                                            <li>ACTUALIZADO EL 20/06/2016 A LAS 19:16 h </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <br />
+                        </div>
+
+                        <div class="col-xs-12 line pbot30">
+                            <div class="col-xs-12 col-md-6">
+                                <img src="~/images/estadistico.png" class="img-responsive">
+                            </div>
+                            <div class="col-xs-12 col-md-6">
+                                <p class="subtitle">ELECTORES HÁBILES @totalHabilitados.ToString("N0")</p>
+                                <div id="page-wrap">
+                                    <table class="table09_2" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>PARTICIPACIÓN</th>
+                                                <th>AUSENTISMO</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>TOTAL: @totalAsistentes.ToString("N0")</td>
+                                                <td>TOTAL: @totalAusentes.ToString("N0")</td>
+                                            </tr>
+                                            <tr>
+                                                <td>% TOTAL: @porcentajeAsistentes.ToString("0.000")%</td>
+                                                <td>% TOTAL: @porcentajeAusentes.ToString("0.000")%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 pbot30 ptop20">
+                            <div class="col-xs-12 col-md-6">
+                                <a asp-action="Participacion_Total" asp-route-id="Extranjero"><img src="~/images/icono_extranjero.jpg" class="img-responsive"></a>
+                            </div>
+                            <div class="col-xs-12 col-md-6">
+                                <a asp-action="Participacion_Total" asp-route-id="Nacional"><img src="~/images/icono_nacional.jpg" class="img-responsive"></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

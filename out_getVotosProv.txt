@@ -1,0 +1,12 @@
+Text                                                                                                                                                                                                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CREATE procedure usp_getVotosProvincia
+                                                                                                                                                                                                                       
+  @Provincia char(30)
+                                                                                                                                                                                                                                        
+  as select TRIM(Distrito) 'DPD', SUM(TV) 'TV', CONCAT ( CAST ( ( SUM(TV) * 100.0 / SUM(EH) ) as decimal (8,3) ), ' %' ) 'PTV',
+                                                                                                                              
+		SUM(TA) 'TA', CONCAT ( CAST ( ( SUM(TA) * 100.0 / SUM(EH) ) as decimal (8,3) ), ' %' ) 'PTA',
+                                                                                                                                                              
+		SUM(EH) 'EH' from vListaVotantes where Provincia = @Provincia group by Distrito
+                                                                                                                                                                            
